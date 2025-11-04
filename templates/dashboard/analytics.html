@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Analytics — Dashboard{% endblock %}
+{% block content %}
+<section class="py-2">
+  <div class="row g-3">
+    <aside class="col-12 col-md-3 col-lg-2">
+      <div class="card shadow-sm">
+        <div class="card-body p-2">
+          <div class="fw-semibold small text-muted px-2 pb-2">Quick Access</div>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_index' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_products' %}"><i class="bi bi-box-seam me-2"></i>Products</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_orders' %}"><i class="bi bi-receipt me-2"></i>Orders</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_customers' %}"><i class="bi bi-people me-2"></i>Customers</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_analytics' %}"><i class="bi bi-graph-up me-2"></i>Analytics</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h4 mb-0">Analytics — Hello {{ user_name }}</h2>
+        <a class="btn btn-outline-primary" href="/" target="_blank">View Store</a>
+      </div>
+
+      <form class="row g-2 align-items-end mb-3" method="get">
+        <div class="col-auto">
+          <label class="form-label small text-muted" for="start">Start date</label>
+          <input class="form-control" id="start" type="date" name="start" value="{{ start }}" />
+        </div>
+        <div class="col-auto">
+          <label class="form-label small text-muted" for="end">End date</label>
+          <input class="form-control" id="end" type="date" name="end" value="{{ end }}" />
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i>Apply</button>
+        </div>
+      </form>
+
+      <div class="row g-3">
+        <div class="col-12 col-lg-8">
+          <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <strong>Revenue (in range)</strong>
+              <span class="badge bg-primary">₦{{ revenue_in_range }}</span>
+            </div>
+            <div class="card-body">
+              <canvas id="revenueChart" height="140"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong>Top Sales Channel</strong></div>
+            <div class="card-body">
+              <canvas id="channelChart" height="140"></canvas>
+              <div class="small text-muted mt-2">Website 100%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% if not GA_MEASUREMENT_ID %}
+        <div class="alert alert-info mt-3" role="alert">
+          Connect GA4 to show website visits here. Set GA_MEASUREMENT_ID in your environment.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const labels = {{ daily_labels|safe }};
+  const totals = {{ daily_totals|safe }};
+  const ctx = document.getElementById('revenueChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Revenue',
+        data: totals,
+        backgroundColor: '#5b8def'
+      }]
+    },
+    options: { scales: { y: { beginAtZero: true } } }
+  });
+
+  const donut = document.getElementById('channelChart').getContext('2d');
+  new Chart(donut, {
+    type: 'doughnut',
+    data: {
+      labels: ['Website'],
+      datasets: [{ data: [100], backgroundColor: ['#7c3aed'] }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Payment — Order #{{ order.id }}{% endblock %}
+{% block breadcrumbs %}
+  <div class="container py-2 text-muted small">
+    <a class="link-secondary" href="/">Home</a> › <a class="link-secondary" href="{% url 'cart_detail' %}">Cart</a> › <a class="link-secondary" href="{% url 'checkout' %}">Checkout</a> › Payment
+  </div>
+{% endblock %}
+{% block content %}
+  <section class="py-2 container">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8 mx-auto">
+        <div class="card">
+          <div class="card-header bg-white"><strong>Complete Payment</strong></div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <div class="fw-semibold">Order #{{ order.id }}</div>
+                <div class="text-muted small">Created {{ order.created }}</div>
+              </div>
+              <div class="fs-5 fw-semibold text-primary">Total: ₦{{ order.total|floatformat:0|intcomma }}</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button id="paystackBtn" class="btn btn-primary" type="button"><i class="bi bi-credit-card me-1"></i>Pay with Paystack</button>
+              <a class="btn btn-outline-secondary" href="{% url 'checkout' %}">Back</a>
+            </div>
+            <div class="text-muted small mt-2">You will be redirected back here after payment.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      var btn = document.getElementById('paystackBtn');
+      if (!btn) return;
+      btn.addEventListener('click', function(){
+        var handler = PaystackPop.setup({
+          key: '{{ paystack_public_key }}',
+          email: '{{ order.email|escapejs }}',
+          // amount is in kobo
+          amount: {{ amount_kobo }},
+          currency: '{{ paystack_currency }}',
+          ref: '{{ order.payment_reference|default:"" }}',
+          metadata: {
+            custom_fields: [
+              { display_name: 'Order ID', variable_name: 'order_id', value: '{{ order.id }}' }
+            ]
+          },
+          callback: function(response){
+            var ref = response.reference;
+            var verifyUrl = "{% url 'paystack_verify' order.id %}";
+            window.location.href = verifyUrl + "?reference=" + encodeURIComponent(ref);
+          },
+          onClose: function(){
+            // Optional: show a message or do nothing
+          }
+        });
+        handler.openIframe();
+      });
+    });
+  </script>
+{% endblock %}

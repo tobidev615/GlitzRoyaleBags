@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — Glitz Royale{% endblock %}
+{% block content %}
+  <section class="section container">
+    <div class="section-head">
+      <h2>Create your account</h2>
+      <a class="link" href="{% url 'login' %}">Already have an account? Sign in</a>
+    </div>
+    <form method="post" style="max-width:420px;">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary" type="submit">Sign up</button>
+    </form>
+  </section>
+{% endblock %}

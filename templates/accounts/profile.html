@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}My Account — Glitz Royale{% endblock %}
+{% block content %}
+  <section class="section container">
+    <div class="section-head">
+      <h2>My Account</h2>
+      <a class="link" href="{% url 'logout' %}">Sign out</a>
+    </div>
+    <p>Welcome, {{ request.user.get_full_name|default:request.user.username }}.</p>
+    <ul>
+      <li>Email: {{ request.user.email }}</li>
+    </ul>
+  </section>
+{% endblock %}

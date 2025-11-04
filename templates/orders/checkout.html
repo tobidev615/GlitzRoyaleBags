@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Checkout — Glitz Royale{% endblock %}
+{% block breadcrumbs %}
+  <div class="container py-2 text-muted small">
+    <a class="link-secondary" href="/">Home</a> › <a class="link-secondary" href="{% url 'cart_detail' %}">Cart</a> › Checkout
+  </div>
+{% endblock %}
+{% block content %}
+  <section class="py-2 container">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h4 mb-0">Checkout</h2>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <form method="post" class="row g-3">
+              {% csrf_token %}
+              {{ form.non_field_errors }}
+              {{ form.as_p }}
+              <div class="d-flex justify-content-end">
+                <button class="btn btn-primary" type="submit">Place order</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <aside class="col-12 col-lg-4">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white"><strong>Order Summary</strong></div>
+          <div class="card-body">
+            {% for it in items %}
+              <div class="d-flex justify-content-between py-1 border-bottom small">
+                <div class="text-truncate me-2">{{ it.product.name }} × {{ it.quantity }}</div>
+                <div class="fw-semibold">₦{{ it.line_total|floatformat:0|intcomma }}</div>
+              </div>
+            {% endfor %}
+            <hr />
+            <div class="d-flex justify-content-between fw-bold">
+              <div>Total</div>
+              <div>₦{{ total|floatformat:0|intcomma }}</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}

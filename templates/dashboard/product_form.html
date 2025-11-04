@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}{% if is_edit %}Edit Product{% else %}Add Product{% endif %} — Dashboard{% endblock %}
+{% block content %}
+<section class="py-2">
+  <div class="row g-3">
+    <aside class="col-12 col-md-3 col-lg-2">
+      <div class="card shadow-sm">
+        <div class="card-body p-2">
+          <div class="fw-semibold small text-muted px-2 pb-2">Quick Access</div>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_index' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_products' %}"><i class="bi bi-box-seam me-2"></i>Products</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_orders' %}"><i class="bi bi-receipt me-2"></i>Orders</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_customers' %}"><i class="bi bi-people me-2"></i>Customers</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_analytics' %}"><i class="bi bi-graph-up me-2"></i>Analytics</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h4 mb-0">{% if is_edit %}Edit{% else %}Add{% endif %} Product — Hello {{ user_name }}</h2>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-secondary" href="{% url 'dashboard_products' %}">Back to Products</a>
+          <a class="btn btn-outline-primary" href="/admin/catalog/product/" target="_blank">Manage in Admin</a>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" class="d-grid gap-3">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="card shadow-sm">
+          <div class="card-header bg-white"><strong>Product Details</strong></div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Category</label>
+                {{ form.category }}
+                <div class="text-danger small">{{ form.category.errors }}</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Name</label>
+                {{ form.name }}
+                <div class="text-danger small">{{ form.name.errors }}</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Slug</label>
+                {{ form.slug }}
+                <div class="text-danger small">{{ form.slug.errors }}</div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Price</label>
+                {{ form.price }}
+                <div class="text-danger small">{{ form.price.errors }}</div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Stock</label>
+                {{ form.stock }}
+                <div class="text-danger small">{{ form.stock.errors }}</div>
+              </div>
+              <div class="col-12">
+                <div class="form-check">
+                  {{ form.available }}
+                  <label class="form-check-label">Available</label>
+                </div>
+                <div class="text-danger small">{{ form.available.errors }}</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Description</label>
+                {{ form.description }}
+                <div class="text-danger small">{{ form.description.errors }}</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Primary Image</label>
+                {{ form.image }}
+                <div class="text-danger small">{{ form.image.errors }}</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Collection</label>
+                {{ form.collection }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <strong>Gallery Images</strong>
+            <small class="text-muted">Use the fields below to add more images</small>
+          </div>
+          <div class="card-body">
+            {{ formset.management_form }}
+            <div class="row g-3">
+              {% for f in formset.forms %}
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="border rounded p-3">
+                    {% if f.instance.pk and f.instance.image %}
+                      <div class="mb-2"><img class="img-fluid rounded" src="{{ f.instance.image.url }}" alt="" /></div>
+                    {% endif %}
+                    <div class="mb-2">
+                      <label class="form-label">Image</label>
+                      {{ f.image }}
+                      <div class="text-danger small">{{ f.image.errors }}</div>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">Alt text</label>
+                      {{ f.alt_text }}
+                    </div>
+                    {% if f.DELETE %}
+                      <div class="form-check mt-1">{{ f.DELETE }} <label class="form-check-label">Delete</label></div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        {% if videos_formset %}
+        <div class="card shadow-sm">
+          <div class="card-header bg-white"><strong>Videos</strong></div>
+          <div class="card-body">
+            {{ videos_formset.management_form }}
+            <div class="row g-3">
+              {% for v in videos_formset.forms %}
+                <div class="col-12 col-md-6">
+                  <div class="border rounded p-3">
+                    {% if v.instance.pk and v.instance.file %}
+                      <div class="mb-2"><video controls class="w-100 rounded"><source src="{{ v.instance.file.url }}" type="video/mp4"></video></div>
+                    {% endif %}
+                    <div class="mb-2">
+                      <label class="form-label">File</label>
+                      {{ v.file }}
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">Title</label>
+                      {{ v.title }}
+                    </div>
+                    {% if v.DELETE %}
+                      <div class="form-check mt-1">{{ v.DELETE }} <label class="form-check-label">Delete</label></div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div>
+          <button class="btn btn-primary" type="submit">Save</button>
+          <a class="btn btn-outline-secondary" href="{% url 'dashboard_products' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Order Confirmation — Glitz Royale{% endblock %}
+{% block breadcrumbs %}
+  <div class="container" style="padding: 16px 20px 0; font-size: 14px; color:#666;">
+    <a class="link" href="/">Home</a> › <a class="link" href="{% url 'catalog_list' %}">Products</a> › Order Confirmation
+  </div>
+{% endblock %}
+{% block content %}
+  <section class="section container">
+    <div class="section-head">
+      <h2>Thank you for your order!</h2>
+    </div>
+    <p>Your order number is <strong>#{{ order.id }}</strong>.</p>
+    <p>We’ve sent a confirmation to <strong>{{ order.email }}</strong>.</p>
+    <h3>Order Details</h3>
+    <ul>
+      {% for it in order.items.all %}
+        <li>{{ it.name }} × {{ it.quantity }} — ₦{{ it.price|floatformat:0|intcomma }} each</li>
+      {% endfor %}
+    </ul>
+    <p><strong>Total:</strong> ₦{{ order.total|floatformat:0|intcomma }}</p>
+    <p><a class="btn" href="/products/">Continue shopping</a></p>
+  </section>
+{% endblock %}

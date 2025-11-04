@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Customers — Dashboard{% endblock %}
+{% block content %}
+<section class="py-2">
+  <div class="row g-3">
+    <aside class="col-12 col-md-3 col-lg-2">
+      <div class="card shadow-sm">
+        <div class="card-body p-2">
+          <div class="fw-semibold small text-muted px-2 pb-2">Quick Access</div>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_index' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_products' %}"><i class="bi bi-box-seam me-2"></i>Products</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_orders' %}"><i class="bi bi-receipt me-2"></i>Orders</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_customers' %}"><i class="bi bi-people me-2"></i>Customers</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_analytics' %}"><i class="bi bi-graph-up me-2"></i>Analytics</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h4 mb-0">Customers — Hello {{ user_name }}</h2>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-secondary" href="/admin/auth/user/" target="_blank">Manage in Admin</a>
+          <a class="btn btn-outline-primary" href="/" target="_blank">View Store</a>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in customers %}
+              <tr>
+                <td class="text-truncate" style="max-width:260px;">{{ u.get_full_name|default:u.username }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.date_joined|date:'Y-m-d H:i' }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-3">No customers.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Glitz Royale{% endblock %}
+{% block content %}
+<section class="py-2">
+  <div class="row g-3">
+    <aside class="col-12 col-md-3 col-lg-2">
+      <div class="card shadow-sm">
+        <div class="card-body p-2">
+          <div class="fw-semibold small text-muted px-2 pb-2">Quick Access</div>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_index' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_products' %}"><i class="bi bi-box-seam me-2"></i>Products</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_orders' %}"><i class="bi bi-receipt me-2"></i>Orders</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_customers' %}"><i class="bi bi-people me-2"></i>Customers</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_analytics' %}"><i class="bi bi-graph-up me-2"></i>Analytics</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h4 mb-0">Hello {{ user_name }}</h2>
+        <a class="btn btn-outline-primary" href="/" target="_blank"><i class="bi bi-box-arrow-up-right me-1"></i>View Store</a>
+      </div>
+
+      <form class="row g-2 align-items-end mb-3" method="get">
+        <div class="col-auto">
+          <label class="form-label small text-muted" for="start">Start date</label>
+          <input class="form-control" id="start" type="date" name="start" value="{{ start }}" />
+        </div>
+        <div class="col-auto">
+          <label class="form-label small text-muted" for="end">End date</label>
+          <input class="form-control" id="end" type="date" name="end" value="{{ end }}" />
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i>Apply</button>
+        </div>
+      </form>
+
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-3">
+        <div class="col">
+          <a class="card shadow-sm text-decoration-none text-dark" href="{% url 'dashboard_orders' %}?start={{ start }}&end={{ end }}">
+            <div class="card-body">
+              <div class="text-muted small">Orders</div>
+              <div class="d-flex gap-3 mt-1">
+                <div>Today: <span class="fw-bold">{{ orders_today }}</span></div>
+                <div>Range: <span class="fw-bold">{{ orders_in_range }}</span></div>
+              </div>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a class="card shadow-sm text-decoration-none text-dark" href="{% url 'dashboard_analytics' %}?start={{ start }}&end={{ end }}">
+            <div class="card-body">
+              <div class="text-muted small">Revenue</div>
+              <div class="d-flex gap-3 mt-1">
+                <div>Today: <span class="fw-bold">₦{{ revenue_today }}</span></div>
+                <div>Range: <span class="fw-bold">₦{{ revenue_in_range }}</span></div>
+              </div>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a class="card shadow-sm text-decoration-none text-dark" href="{% url 'dashboard_products' %}">
+            <div class="card-body">
+              <div class="text-muted small">Products sold (range)</div>
+              <div class="fs-4 fw-bold">{{ products_sold }}</div>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a class="card shadow-sm text-decoration-none text-dark" href="{% url 'dashboard_customers' %}">
+            <div class="card-body">
+              <div class="text-muted small">New customers (range)</div>
+              <div class="fs-4 fw-bold">{{ new_customers }}</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-lg-8">
+          <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong>Recent Orders</strong></div>
+            <div class="card-body">
+              {% for o in recent_orders %}
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                  <div>#{{ o.id }} — {{ o.full_name }} {% if o.paid %}<span class="badge bg-success">Paid</span>{% else %}<span class="badge bg-secondary">Unpaid</span>{% endif %}</div>
+                  <div class="fw-semibold">₦{{ o.total }}</div>
+                </div>
+              {% empty %}
+                <p class="text-muted mb-0">No orders yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong>Low Stock</strong></div>
+            <div class="card-body">
+              {% for p in low_stock %}
+                <div class="d-flex justify-content-between py-1 border-bottom small">
+                  <div class="text-truncate me-2">{{ p.name }}</div>
+                  <div class="badge bg-warning text-dark">{{ p.stock }}</div>
+                </div>
+              {% empty %}
+                <p class="text-muted mb-0">All good.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row row-cols-1 row-cols-sm-3 g-3">
+        <div class="col">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="text-muted small">Products</div>
+              <div class="fs-4 fw-bold">{{ total_products }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="text-muted small">Orders</div>
+              <div class="fs-4 fw-bold">{{ total_orders }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="text-muted small">Customers</div>
+              <div class="fs-4 fw-bold">{{ total_customers }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

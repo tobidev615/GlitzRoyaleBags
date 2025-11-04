@@ -1,0 +1,8 @@
+asgiref==3.8.1
+dj-database-url==2.1.0
+Django==4.2.25
+gunicorn==21.2.0
+mysqlclient==2.2.0
+pillow==10.4.0
+sqlparse==0.5.3
+typing_extensions==4.13.2

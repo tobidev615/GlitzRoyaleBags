@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Collections — Dashboard{% endblock %}
+{% block content %}
+<section class="py-2">
+  <div class="row g-3">
+    <aside class="col-12 col-md-3 col-lg-2">
+      <div class="card shadow-sm">
+        <div class="card-body p-2">
+          <div class="fw-semibold small text-muted px-2 pb-2">Quick Access</div>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_index' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_products' %}"><i class="bi bi-box-seam me-2"></i>Products</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_orders' %}"><i class="bi bi-receipt me-2"></i>Orders</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_customers' %}"><i class="bi bi-people me-2"></i>Customers</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_analytics' %}"><i class="bi bi-graph-up me-2"></i>Analytics</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_collections' %}"><i class="bi bi-tags me-2"></i>Collections</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h4 mb-0">Collections — Hello {{ user_name }}</h2>
+      </div>
+
+      {% if message %}
+        <div class="alert alert-info">{{ message }}</div>
+      {% endif %}
+
+      <form method="post" class="row g-2 align-items-end mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create" />
+        <div class="col-auto">
+          <label class="form-label small text-muted">Name</label>
+          <input class="form-control" type="text" name="name" required />
+        </div>
+        <div class="col-auto">
+          <label class="form-label small text-muted">Slug (optional)</label>
+          <input class="form-control" type="text" name="slug" />
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary" type="submit">Add Collection</button>
+        </div>
+      </form>
+
+      <div class="card shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Name</th>
+                <th>Slug</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in collections %}
+                <tr>
+                  {% if edit_id|default:''|stringformat:"s" == c.id|stringformat:"s" %}
+                    <form method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="update" />
+                      <input type="hidden" name="id" value="{{ c.id }}" />
+                      <td style="width:40%"><input class="form-control" type="text" name="name" value="{{ c.name }}" required></td>
+                      <td style="width:40%"><input class="form-control" type="text" name="slug" value="{{ c.slug }}"></td>
+                      <td class="text-nowrap">
+                        <button class="btn btn-sm btn-primary me-2" type="submit">Save</button>
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_collections' %}">Cancel</a>
+                      </td>
+                    </form>
+                  {% else %}
+                    <td>{{ c.name }}</td>
+                    <td>{{ c.slug }}</td>
+                    <td class="text-nowrap">
+                      <a class="btn btn-sm btn-outline-primary me-2" href="{% url 'dashboard_collections' %}?edit={{ c.id }}">Edit</a>
+                      <form method="post" class="d-inline" onsubmit="return confirm('Delete this collection?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete" />
+                        <input type="hidden" name="id" value="{{ c.id }}" />
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                      </form>
+                    </td>
+                  {% endif %}
+                </tr>
+              {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-3">No collections.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

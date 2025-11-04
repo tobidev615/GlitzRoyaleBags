@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Products — Dashboard{% endblock %}
+{% block content %}
+<section class="py-2">
+  <div class="row g-3">
+    <aside class="col-12 col-md-3 col-lg-2">
+      <div class="card shadow-sm">
+        <div class="card-body p-2">
+          <div class="fw-semibold small text-muted px-2 pb-2">Quick Access</div>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_index' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_products' %}"><i class="bi bi-box-seam me-2"></i>Products</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_orders' %}"><i class="bi bi-receipt me-2"></i>Orders</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_customers' %}"><i class="bi bi-people me-2"></i>Customers</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_analytics' %}"><i class="bi bi-graph-up me-2"></i>Analytics</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'dashboard_collections' %}"><i class="bi bi-tags me-2"></i>Collections</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h4 mb-0">Products — Hello {{ user_name }}</h2>
+        <div class="d-flex gap-2">
+          <a class="btn btn-primary" href="{% url 'dashboard_product_create' %}"><i class="bi bi-plus-lg me-1"></i>Add Product</a>
+          <a class="btn btn-outline-secondary" href="/admin/catalog/product/" target="_blank">Manage in Admin</a>
+          <a class="btn btn-outline-primary" href="/" target="_blank">View Store</a>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Available</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in products %}
+              <tr>
+                <td class="text-truncate" style="max-width:260px;">{{ p.name }}</td>
+                <td>{{ p.category.name }}</td>
+                <td>₦{{ p.price|floatformat:0|intcomma }}</td>
+                <td>{{ p.stock }}</td>
+                <td>
+                  {% if p.available %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}
+                </td>
+                <td class="small">
+                  <a class="link-primary" href="{% url 'dashboard_product_edit' p.id %}">Edit</a>
+                  ·
+                  <a class="link-danger" href="{% url 'dashboard_product_delete' p.id %}">Delete</a>
+                  ·
+                  <form class="d-inline" method="post" action="{% url 'dashboard_product_toggle' p.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-link p-0 align-baseline" type="submit">Toggle</button>
+                  </form>
+                  ·
+                  <form class="d-inline-flex align-items-center gap-2" method="post" action="{% url 'dashboard_product_update_stock' p.id %}">
+                    {% csrf_token %}
+                    <input class="form-control form-control-sm" type="number" name="stock" value="{{ p.stock }}" min="0" style="width:90px;" />
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                  </form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No products.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

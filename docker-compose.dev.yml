@@ -1,0 +1,19 @@
+services:
+  web:
+    build:
+      context: /Users/shugadev/Documents/DEV/glitzroyalebags_raw
+      target: dev
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - /Users/shugadev/Documents/DEV/glitzroyalebags_raw:/app
+      - dev_static:/app/staticfiles
+    ports:
+      - "8000:8000"
+    env_file:
+      - /Users/shugadev/Documents/DEV/glitzroyalebags_raw/.env.dev
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  dev_static:
+

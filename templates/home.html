@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Glitz Royale — Luxury Bags{% endblock %}
+{% block body_class %}home{% endblock %}
+{% load static %}
+{% load humanize %}
+
+{% block pre_nav %}
+  <section class="hero">
+    <div class="hero-media">
+      <video class="hero-video" autoplay muted loop playsinline poster="{% static 'images/hero-poster.jpg' %}">
+        <source src="{% static 'videos/bannervideo.mp4' %}" type="video/mp4">
+        <source src="https://cdn.coverr.co/videos/coverr-shopping-in-the-mall-4239/1080p.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="hero-overlay">
+      <h1>Elevate Your Everyday</h1>
+      <p>Timeless designs. Premium craftsmanship. Made for you.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#shop">Shop new arrivals</a>
+        <a class="btn" href="#categories">Explore categories</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block content %}
+  <section id="categories" class="section container">
+    <div class="section-head">
+      <h2>Featured Categories</h2>
+    </div>
+    <div class="cat-grid">
+      {% for c in categories %}
+        <a class="cat-card" href="{% url 'category_products' c.slug %}">
+          {% if c.image %}
+            <img class="cat-thumb" src="{{ c.image.url }}" alt="{{ c.name }}" />
+          {% else %}
+            <div class="cat-thumb" aria-hidden="true"></div>
+          {% endif %}
+          <div class="cat-name">{{ c.name }}</div>
+        </a>
+      {% empty %}
+        <p>No categories yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="products" class="section container">
+    <div class="section-head">
+      <h2>Products</h2>
+      <a class="link" href="{% url 'catalog_list' %}">View all</a>
+    </div>
+    {% if all_products_preview %}
+      <div class="prod-grid">
+        {% for p in all_products_preview %}
+          <a class="prod-card" href="{% url 'product_detail' p.slug %}">
+            <div class="prod-media">
+              {% if p.image %}
+                <img src="{{ p.image.url }}" alt="{{ p.name }}" />
+              {% else %}
+                <img src="https://placehold.co/600x600?text={{ p.name|urlencode }}" alt="{{ p.name }}" />
+              {% endif %}
+            </div>
+            <div class="prod-meta">
+              <div class="prod-name">{{ p.name }}</div>
+              <div class="prod-price">₦{{ p.price|floatformat:0|intcomma }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">No products yet.</p>
+    {% endif %}
+  </section>
+
+{% if new_arrivals_products %}
+  <section id="shop" class="section container">
+    <div class="section-head">
+      <h2>New Arrivals</h2>
+      {% if new_arrivals_collection %}
+        <a class="link" href="{% url 'collection_products' new_arrivals_collection.slug %}">View all</a>
+      {% else %}
+        <a class="link" href="{% url 'catalog_list' %}">View all</a>
+      {% endif %}
+    </div>
+      <div class="prod-grid">
+        {% for p in new_arrivals_products %}
+          <a class="prod-card" href="{% url 'product_detail' p.slug %}">
+            <div class="prod-media">
+              {% if p.image %}
+                <img src="{{ p.image.url }}" alt="{{ p.name }}" />
+              {% else %}
+                <img src="https://placehold.co/600x600?text={{ p.name|urlencode }}" alt="{{ p.name }}" />
+              {% endif %}
+            </div>
+            <div class="prod-meta">
+              <div class="prod-name">{{ p.name }}</div>
+              <div class="prod-price">₦{{ p.price|floatformat:0|intcomma }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+  </section>
+{% endif %}
+{% endblock %}

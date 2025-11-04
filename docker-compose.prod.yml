@@ -1,0 +1,21 @@
+services:
+  web:
+    build:
+      context: /Users/shugadev/Documents/DEV/glitzroyalebags_raw
+      target: prod
+    image: glitzroyale-web:latest
+    env_file:
+      - /Users/shugadev/Documents/DEV/glitzroyalebags_raw/.env.prod
+    volumes:
+      - staticfiles:/app/staticfiles
+      - media:/app/media
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  staticfiles:
+  media:
+

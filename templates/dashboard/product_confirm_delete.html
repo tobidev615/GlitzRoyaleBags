@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Delete Product — Dashboard{% endblock %}
+{% block content %}
+<section class="section container" style="display:grid; grid-template-columns: 220px 1fr; gap: 20px;">
+  <aside style="border:1px solid #eee; border-radius:12px; padding:12px; height:fit-content;">
+    <div style="font-weight:700; margin-bottom:8px;">Quick Access</div>
+    <nav style="display:grid; gap:8px;">
+      <a class="link" href="{% url 'dashboard_index' %}">Dashboard</a>
+      <a class="link" href="{% url 'dashboard_products' %}">Products</a>
+      <a class="link" href="{% url 'dashboard_orders' %}">Orders</a>
+      <a class="link" href="{% url 'dashboard_customers' %}">Customers</a>
+      <a class="link" href="{% url 'dashboard_analytics' %}">Analytics</a>
+    </nav>
+  </aside>
+
+  <div>
+    <h2>Delete product</h2>
+    <p>Are you sure you want to delete <strong>{{ product.name }}</strong>? This action cannot be undone.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-primary" type="submit">Yes, delete</button>
+      <a class="btn" href="{% url 'dashboard_products' %}">Cancel</a>
+    </form>
+  </div>
+</section>
+{% endblock %}

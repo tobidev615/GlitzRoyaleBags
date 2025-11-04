@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Your Cart — Glitz Royale{% endblock %}
+{% block content %}
+  <section class="py-2 container">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h4 mb-0">Your Cart</h2>
+      <a class="btn btn-outline-secondary" href="/products/">Continue shopping</a>
+    </div>
+
+    {% if items %}
+      <div class="card shadow-sm mb-3">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th style="width:160px;">Qty</th>
+                <th>Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for it in items %}
+                <tr>
+                  <td><a class="link-primary" href="{% url 'product_detail' it.product.slug %}">{{ it.product.name }}</a></td>
+                  <td>₦{{ it.product.price|floatformat:0|intcomma }}</td>
+                  <td>
+                    <form class="d-flex gap-2 align-items-center" method="post" action="{% url 'update_cart' it.product.id %}">
+                      {% csrf_token %}
+                      <input class="form-control" type="number" name="quantity" value="{{ it.quantity }}" min="0" max="99" style="width:92px;" />
+                      <button class="btn btn-outline-primary btn-sm" type="submit">Update</button>
+                    </form>
+                  </td>
+                  <td class="fw-semibold">₦{{ it.line_total|floatformat:0|intcomma }}</td>
+                  <td class="text-end">
+                    <form method="post" action="{% url 'remove_from_cart' it.product.id %}">
+                      {% csrf_token %}
+                      <button class="btn btn-link link-danger p-0" type="submit">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="row g-4 mt-2">
+        <div class="col-12 col-lg-7">
+          {% if user.is_authenticated %}
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">Shipping Details</h5>
+              </div>
+              <div class="card-body">
+                <form method="post" id="checkoutForm">
+                  {% csrf_token %}
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Full Name</label>
+                      {{ form.full_name }}
+                      {% if form.full_name.errors %}
+                        <div class="text-danger small">{{ form.full_name.errors }}</div>
+                      {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Email</label>
+                      {{ form.email }}
+                      {% if form.email.errors %}
+                        <div class="text-danger small">{{ form.email.errors }}</div>
+                      {% endif %}
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Address Line 1</label>
+                      {{ form.address1 }}
+                      {% if form.address1.errors %}
+                        <div class="text-danger small">{{ form.address1.errors }}</div>
+                      {% endif %}
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Address Line 2 (Optional)</label>
+                      {{ form.address2 }}
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">City</label>
+                      {{ form.city }}
+                      {% if form.city.errors %}
+                        <div class="text-danger small">{{ form.city.errors }}</div>
+                      {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">State/Province</label>
+                      {{ form.state }}
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Postal Code</label>
+                      {{ form.postal_code }}
+                      {% if form.postal_code.errors %}
+                        <div class="text-danger small">{{ form.postal_code.errors }}</div>
+                      {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Country</label>
+                      {{ form.country }}
+                      {% if form.country.errors %}
+                        <div class="text-danger small">{{ form.country.errors }}</div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          {% else %}
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle me-2"></i>Please <a href="{% url 'login' %}?next={{ request.path }}" class="alert-link">login</a> to proceed with checkout.
+            </div>
+          {% endif %}
+        </div>
+        <div class="col-12 col-lg-5">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">Order Summary</h5>
+            </div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Subtotal</span>
+                <span class="fw-semibold">₦{{ total|floatformat:0|intcomma }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Shipping</span>
+                <span class="text-muted small">Calculated at next step</span>
+              </div>
+              <hr>
+              <div class="d-flex justify-content-between mb-3">
+                <span class="fw-semibold">Total</span>
+                <span class="fs-5 fw-bold text-primary">₦{{ total|floatformat:0|intcomma }}</span>
+              </div>
+              {% if user.is_authenticated %}
+                <button form="checkoutForm" class="btn btn-primary w-100 mb-2" type="submit">
+                  <i class="bi bi-credit-card me-1"></i>Pay with Paystack
+                </button>
+                <a class="btn btn-outline-secondary w-100" href="/products/">Continue shopping</a>
+              {% else %}
+                <a class="btn btn-primary w-100" href="{% url 'login' %}?next={{ request.path }}">
+                  <i class="bi bi-lock me-1"></i>Login to Checkout
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-info">
+        <i class="bi bi-cart-x me-2"></i>Your cart is empty. <a href="/products/" class="alert-link">Start shopping</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
